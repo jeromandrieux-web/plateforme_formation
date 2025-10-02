@@ -1,0 +1,46 @@
+
+/* === Responsive Overrides (auto-généré) === */
+html { box-sizing: border-box; scroll-behavior: smooth; }
+*, *:before, *:after { box-sizing: inherit; }
+
+img, video, canvas, svg { max-width: 100%; height: auto; }
+
+/* Containers */
+.container, .wrapper, .content, .main, .page, .section {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Make tables scroll on mobile */
+table { width: 100%; border-collapse: collapse; }
+.table-responsive { overflow-x: auto; display: block; }
+
+/* Forms/buttons full-width on small screens */
+@media (max-width: 768px) {
+  .row, .grid { display: block !important; }
+  [class*="col-"], .col, .column { width: 100% !important; max-width: 100% !important; }
+  nav ul, nav .menu, .navbar ul, .navbar .menu { display: flex; flex-direction: column; gap: 8px; }
+  .btn, button, input[type="text"], input[type="email"], input[type="tel"], input[type="password"], select, textarea {
+    width: 100%;
+  }
+  .hero, .banner, header, footer { padding-left: 16px; padding-right: 16px; }
+  .card, .panel, .box { margin-bottom: 16px; }
+}
+
+/* Avoid horizontal overflow */
+body { overflow-x: hidden; }
+
+/* Images inside links or figure do not overflow */
+a img, figure img { display: block; height: auto; }
+
+/* Utility classes */
+.img-fluid { max-width: 100%; height: auto; }
+.w-100 { width: 100% !important; }
+.hidden-mobile { display: block; }
+@media (max-width: 768px) {
+  .hidden-mobile { display: none !important; }
+  .show-mobile { display: block !important; }
+}

@@ -1,0 +1,230 @@
+class ChartsManager {
+    constructor() {
+        this.charts = {};
+    }
+
+    loadAnalyticsContent() {
+        const analyticsContent = document.getElementById('analytics-content');
+        if (!analyticsContent) return;
+
+        analyticsContent.innerHTML = this.getAnalyticsHTML();
+        this.createAnalyticsCharts();
+    }
+
+    getAnalyticsHTML() {
+        return `
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h3><i class="fas fa-chart-line"></i> Progression Formation vs Performance</h3>
+                    <div class="chart-container">
+                        <canvas id="performance-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fasfa-chart-pie"></i> Répartition des Activités</h3>
+                    <div class="chart-container">
+                        <canvas id="activity-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fas fa-calendar"></i> Évolution Mensuelle</h3>
+                    <div class="chart-container">
+                        <canvas id="monthly-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fas fa-trending-up"></i> Impact de la Formation</h3>
+                    <div class="chart-container">
+                        <canvas id="impact-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analytics-stats">
+                <div class="stat-card">
+                    <i class="fas fa-bullseye"></i>
+                    <div class="stat-value" id="efficiency-score">0%</div>
+                    <div class="stat-label">Efficacité globale</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-rocket"></i>
+                    <div class="stat-value" id="improvement-rate">0%</div>
+                    <div class="stat-label">Taux d'amélioration</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-value" id="avg-processing">0h</div>
+                    <div class="stat-label">Temps moyen/tâche</div>
+                </div>
+            </div>
+        `;
+    }
+
+    createAnalyticsCharts() {
+        this.createPerformanceChart();
+        this.createActivityChart();
+        this.createMonthlyChart();
+        this.createImpactChart();
+        this.updateAnalyticsStats();
+    }
+
+    createPerformanceChart() {
+        const ctx = document.getElementById('performance-chart').getContext('2d');
+        const userData = authManager.users[authManager.currentUser];
+        const tests = userData.tests || [];
+
+        const labels = tests.map((test, index) => `Test ${index + 1}`);
+        const scores = tests.map(test => test.score);
+        
+        // Données simulées pour la performance opérationnelle
+        const performance = tests.map((test, index) => 
+            Math.min(100, 30 + (test.score * 0.7) + (index * 5))
+        );
+
+        this.charts.performance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels.length > 0 ? labels : ['Test 1', 'Test 2', 'Test 3'],
+                datasets: [
+                    {
+                        label: 'Score Formation',
+                        data: scores.length > 0 ? scores : [60, 70, 80],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    },
+                    {
+                        label: 'Performance Opérationnelle',
+                        data: performance.length > 0 ? performance : [50, 65, 75],
+                        borderColor: '#2ecc71',
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    createActivityChart() {
+        const ctx = document.getElementById('activity-chart').getContext('2d');
+        const userData = authManager.users[authManager.currentUser];
+        const operations = userData.operations || {};
+
+        this.charts.activity = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Fadettes', 'Bornages', 'Extractions', 'LAPI', 'Financier'],
+                datasets: [{
+                    data: [
+                        operations.dataProcessed?.fadettes || 0,
+                        operations.dataProcessed?.bornages || 0,
+                        operations.dataProcessed?.extractions || 0,
+                        operations.dataProcessed?.lapi || 0,
+                        operations.dataProcessed?.financier || 0
+                    ],
+                    backgroundColor: [
+                        '#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    createMonthlyChart() {
+        const ctx = document.getElementById('monthly-chart').getContext('2d');
+        
+        this.charts.monthly = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun'],
+                datasets: [{
+                    label: 'Activité',
+                    data: [65, 59, 80, 81, 56, 72],
+                    backgroundColor: 'rgba(52, 152, 219, 0.6)'
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    }
+
+    createImpactChart() {
+        const ctx = document.getElementById('impact-chart').getContext('2d');
+        const userData = authManager.users[authManager.currentUser];
+        const tests = userData.tests || [];
+
+        const firstScore = tests.length > 0 ? tests[0].score : 60;
+        const lastScore = tests.length > 0 ? tests[tests.length - 1].score : 80;
+        const improvement = lastScore - firstScore;
+
+        this.charts.impact = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Avant Formation', 'Après Formation', 'Amélioration'],
+                datasets: [{
+                    label: 'Impact',
+                    data: [firstScore, lastScore, improvement],
+                    backgroundColor: [
+                        'rgba(231, 76, 60, 0.6)',
+                        'rgba(46, 204, 113, 0.6)',
+                        'rgba(52, 152, 219, 0.6)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    updateAnalyticsStats() {
+        const userData = authManager.users[authManager.currentUser];
+        const tests = userData.tests || [];
+        const operations = userData.operations || {};
+
+        const efficiency = tests.length > 0 ? 
+            Math.round(tests[tests.length - 1].score * 0.8) : 50;
+        
+        const improvement = tests.length > 1 ? 
+            tests[tests.length - 1].score - tests[0].score : 15;
+
+        document.getElementById('efficiency-score').textContent = efficiency + '%';
+        document.getElementById('improvement-rate').textContent = improvement + '%';
+        document.getElementById('avg-processing').textContent = '2.5h';
+    }
+}
+
+let chartsManager;
+
+document.addEventListener('DOMContentLoaded', () => {
+    chartsManager = new ChartsManager();
+});
